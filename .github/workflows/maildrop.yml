@@ -1,0 +1,33 @@
+name: Maildrop E2E
+
+on:
+  push:
+    branches:
+      - main
+
+
+jobs:
+    runner:
+        runs-on: ubuntu-latest
+        strategy:
+          fail-fast: false
+          matrix:
+            containers: [1,2,3]
+
+        steps:
+        - name: Initialize node & npm
+          uses: actions/checkout@v4
+
+        - name: Execute Cypress Test
+          uses: cypress-io/github-action@v6 
+          env:
+            SPLIT: ${{ strategy.job-total }}
+            SPLIT_INDEX: ${{ strategy.job-index }}
+
+        - name: Upload Report
+          if: always()
+          uses: actions/upload-artifact@v4
+          with:
+            name: reports
+            path: |
+              cypress/reports/  
